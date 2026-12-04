@@ -24,6 +24,19 @@ export interface CablesConfig {
   items?: CableItemConfig[];
 }
 
+export interface PistonItemConfig {
+  id?: string;
+  anchorA?: string;
+  anchorB?: string;
+  start?: string;
+  end?: string;
+}
+
+export interface PistonsConfig {
+  enabled: boolean;
+  items?: PistonItemConfig[];
+}
+
 export interface JointConstraintRef {
   src: (number | string)[];
   dst: (number | string)[];
@@ -221,6 +234,11 @@ export const DEFAULT_CABLES_CONFIG: CablesConfig = {
   items: []
 };
 
+export const DEFAULT_PISTONS_CONFIG: PistonsConfig = {
+  enabled: true,
+  items: []
+};
+
 export const DEFAULT_COLLISION_CONFIG: CollisionConfig = {
   enabled: true,
   ignoreAdjacentPairs: true,
@@ -326,6 +344,7 @@ export const VIEWER_CONFIG = {
     base_plate: { ...DEFAULT_BASE_PLATE_CONFIG } as BasePlateConfig,
     joint_rings: { enabled: true, color: "#00ad1d", radius: 0.35, tube: 0.02, opacity: 1.0 },
     cables: { ...DEFAULT_CABLES_CONFIG },
+    pistons: { ...DEFAULT_PISTONS_CONFIG },
     collision: { ...DEFAULT_COLLISION_CONFIG },
     status_hud: { ...DEFAULT_STATUS_HUD_CONFIG },
     mediapipe: {

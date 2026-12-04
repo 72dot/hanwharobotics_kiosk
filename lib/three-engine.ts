@@ -22,11 +22,14 @@ import {
   ASSETS_BASE_URL,
   DEFAULT_BASE_PLATE_CONFIG,
   DEFAULT_CABLES_CONFIG,
+  DEFAULT_PISTONS_CONFIG,
   DEFAULT_COLLISION_CONFIG,
   DEFAULT_LED_CONFIG,
   LedConfig,
   CablesConfig,
   CableItemConfig,
+  PistonsConfig,
+  PistonItemConfig,
   JointConfigItem,
   JointConstraintRule,
   JointTelemetry,
@@ -714,6 +717,104 @@ class HighPerfDynamicHose {
       } else if (this.mesh.material) {
         this.mesh.material.dispose();
       }
+    }
+  }
+}
+
+/**
+ * 슬라이더-크랭크 / 텔레스코픽 유압 피스톤 동축 추적 링크
+ * - 초기 0° 자세(Rest Pose)에서 두 앵커(Plain Axes)의 원점을 잇는 벡터를 기준으로 삼아,
+ *   매 프레임 각 앵커의 부모 로컬 공간에서 최단 회전 쿼터니언(setFromUnitVectors)을 적용한다.
+ * - lookAt() 대비 glTF 축 변환 오차, 롤(Roll) 뒤틀림, 180° 플립이 발생하지 않는다.
+ */
+class DynamicPistonLink {
+  public readonly id: string;
+  private readonly anchorA: THREE.Object3D;
+  private readonly anchorB: THREE.Object3D;
+  private readonly restQuatA = new THREE.Quaternion();
+  private readonly restQuatB = new THREE.Quaternion();
+  private readonly restDirA = new THREE.Vector3();
+  private readonly restDirB = new THREE.Vector3();
+  private readonly valid: boolean;
+
+  private readonly _worldPosA = new THREE.Vector3();
+  private readonly _worldPosB = new THREE.Vector3();
+  private readonly _invParent = new THREE.Matrix4();
+  private readonly _targetLocal = new THREE.Vector3();
+  private readonly _currDir = new THREE.Vector3();
+  private readonly _deltaQuat = new THREE.Quaternion();
+
+  constructor(options: { id: string; anchorA: THREE.Object3D; anchorB: THREE.Object3D }) {
+    this.id = options.id;
+    this.anchorA = options.anchorA;
+    this.anchorB = options.anchorB;
+
+    const parentA = this.anchorA.parent;
+    const parentB = this.anchorB.parent;
+    if (!parentA || !parentB) {
+      this.valid = false;
+      return;
+    }
+
+    parentA.updateWorldMatrix(true, false);
+    parentB.updateWorldMatrix(true, false);
+
+    this.restQuatA.copy(this.anchorA.quaternion);
+    this.restQuatB.copy(this.anchorB.quaternion);
+
+    this._worldPosA.copy(this.anchorA.position).applyMatrix4(parentA.matrixWorld);
+    this._worldPosB.copy(this.anchorB.position).applyMatrix4(parentB.matrixWorld);
+
+    this._invParent.copy(parentA.matrixWorld).invert();
+    this._targetLocal.copy(this._worldPosB).applyMatrix4(this._invParent);
+    this.restDirA.subVectors(this._targetLocal, this.anchorA.position);
+
+    this._invParent.copy(parentB.matrixWorld).invert();
+    this._targetLocal.copy(this._worldPosA).applyMatrix4(this._invParent);
+    this.restDirB.subVectors(this._targetLocal, this.anchorB.position);
+
+    if (this.restDirA.lengthSq() < 1e-10 || this.restDirB.lengthSq() < 1e-10) {
+      this.valid = false;
+      return;
+    }
+
+    this.restDirA.normalize();
+    this.restDirB.normalize();
+    this.valid = true;
+  }
+
+  public update(): void {
+    if (!this.valid) return;
+    const parentA = this.anchorA.parent;
+    const parentB = this.anchorB.parent;
+    if (!parentA || !parentB) return;
+
+    parentA.updateWorldMatrix(true, false);
+    parentB.updateWorldMatrix(true, false);
+
+    this._worldPosA.copy(this.anchorA.position).applyMatrix4(parentA.matrixWorld);
+    this._worldPosB.copy(this.anchorB.position).applyMatrix4(parentB.matrixWorld);
+
+    // 1. anchorA(하단 실린더)가 anchorB(상단 로드 핀)를 향하도록 최단 회전
+    this._invParent.copy(parentA.matrixWorld).invert();
+    this._targetLocal.copy(this._worldPosB).applyMatrix4(this._invParent);
+    this._currDir.subVectors(this._targetLocal, this.anchorA.position);
+    if (this._currDir.lengthSq() > 1e-10) {
+      this._currDir.normalize();
+      this._deltaQuat.setFromUnitVectors(this.restDirA, this._currDir);
+      this.anchorA.quaternion.copy(this._deltaQuat).multiply(this.restQuatA);
+      this.anchorA.updateMatrixWorld(true);
+    }
+
+    // 2. anchorB(상단 피스톤 로드)가 anchorA(하단 실린더 핀)를 향하도록 최단 회전
+    this._invParent.copy(parentB.matrixWorld).invert();
+    this._targetLocal.copy(this._worldPosA).applyMatrix4(this._invParent);
+    this._currDir.subVectors(this._targetLocal, this.anchorB.position);
+    if (this._currDir.lengthSq() > 1e-10) {
+      this._currDir.normalize();
+      this._deltaQuat.setFromUnitVectors(this.restDirB, this._currDir);
+      this.anchorB.quaternion.copy(this._deltaQuat).multiply(this.restQuatB);
+      this.anchorB.updateMatrixWorld(true);
     }
   }
 }
@@ -1747,6 +1848,7 @@ class ThreeEngine {
   private bvhStackB = new Int32Array(4096);
 
   dynamicHoses: HighPerfDynamicHose[] = [];
+  dynamicPistons: DynamicPistonLink[] = [];
   currentModelRoot: THREE.Object3D | null = null;
   contactShadowFloor: ContactShadowFloor | null = null;
   contactShadowTargetJoint: THREE.Object3D | null = null;
@@ -2511,6 +2613,7 @@ class ThreeEngine {
     if (vars) {
       if (data.visuals) traverse(data.visuals);
       if (data.cables) traverse(data.cables);
+      if (data.pistons) traverse(data.pistons);
       if (data.collision) traverse(data.collision);
       if (data.joints) traverse(data.joints);
     }
@@ -2522,12 +2625,16 @@ class ThreeEngine {
       if (data.visuals.joint_rings) Object.assign(VIEWER_CONFIG.visuals.joint_rings, data.visuals.joint_rings);
       if (data.visuals.debug !== undefined) VIEWER_CONFIG.visuals.debug = data.visuals.debug;
       if (data.visuals.cables) Object.assign(VIEWER_CONFIG.visuals.cables, data.visuals.cables);
+      if (data.visuals.pistons) Object.assign(VIEWER_CONFIG.visuals.pistons, data.visuals.pistons);
       if (data.visuals.collision) Object.assign(VIEWER_CONFIG.visuals.collision, data.visuals.collision);
       if (data.visuals.status_hud) Object.assign(VIEWER_CONFIG.visuals.status_hud, data.visuals.status_hud);
       if (data.visuals.led) Object.assign((VIEWER_CONFIG.visuals as any).led, data.visuals.led);
     }
     if (data.cables) {
       Object.assign(VIEWER_CONFIG.visuals.cables, data.cables);
+    }
+    if (data.pistons) {
+      Object.assign(VIEWER_CONFIG.visuals.pistons, data.pistons);
     }
     if (data.collision) {
       Object.assign(VIEWER_CONFIG.visuals.collision, data.collision);
@@ -2549,6 +2656,7 @@ class ThreeEngine {
 
   async loadJointConfig() {
     VIEWER_CONFIG.visuals.cables = { ...DEFAULT_CABLES_CONFIG, items: [] };
+    VIEWER_CONFIG.visuals.pistons = { ...DEFAULT_PISTONS_CONFIG, items: [] };
     VIEWER_CONFIG.visuals.collision = {
       ...DEFAULT_COLLISION_CONFIG,
       pairs: DEFAULT_COLLISION_CONFIG.pairs ? [...DEFAULT_COLLISION_CONFIG.pairs] : []
@@ -2695,6 +2803,58 @@ class ThreeEngine {
     }
   }
 
+  initDynamicPistons(model: THREE.Object3D, pistonConfig?: PistonsConfig) {
+    this.dynamicPistons = [];
+    if (pistonConfig && pistonConfig.enabled === false) return;
+
+    const registeredKeys = new Set<string>();
+    const registerPair = (id: string, nameA: string, nameB: string) => {
+      const anchorA = model.getObjectByName(nameA);
+      const anchorB = model.getObjectByName(nameB);
+      if (!anchorA || !anchorB) return;
+      const key = `${anchorA.uuid}:${anchorB.uuid}`;
+      if (registeredKeys.has(key)) return;
+      registeredKeys.add(key);
+      this.dynamicPistons.push(new DynamicPistonLink({ id, anchorA, anchorB }));
+    };
+
+    const customItems = Array.isArray(pistonConfig?.items) ? pistonConfig!.items : [];
+    if (customItems.length > 0) {
+      customItems.forEach((item: PistonItemConfig, idx: number) => {
+        const nameA = item.anchorA || item.start;
+        const nameB = item.anchorB || item.end;
+        if (nameA && nameB) {
+          registerPair(item.id || `piston_${idx + 1}`, nameA, nameB);
+        }
+      });
+    } else {
+      // JSON에 명시된 items가 없더라도 표준 네이밍(lower_anchor ↔ upper_anchor 등) 자동 감지
+      const autoCandidates: [string, string, string][] = [
+        ['piston_center', 'lower_anchor', 'upper_anchor'],
+        ['piston_L', 'lower_anchor_L', 'upper_anchor_L'],
+        ['piston_R', 'lower_anchor_R', 'upper_anchor_R'],
+        ['piston_l', 'lower_anchor_l', 'upper_anchor_l'],
+        ['piston_r', 'lower_anchor_r', 'upper_anchor_r'],
+        ['piston_1', 'lower_anchor_1', 'upper_anchor_1'],
+        ['piston_2', 'lower_anchor_2', 'upper_anchor_2'],
+        ['piston_1_std', 'piston1_start', 'piston1_end'],
+        ['piston_2_std', 'piston2_start', 'piston2_end']
+      ];
+      for (const [id, nameA, nameB] of autoCandidates) {
+        registerPair(id, nameA, nameB);
+      }
+    }
+
+    this.updateDynamicPistons();
+  }
+
+  updateDynamicPistons() {
+    if (this.dynamicPistons.length === 0 || !this.currentModelRoot) return;
+    for (let i = 0; i < this.dynamicPistons.length; i++) {
+      this.dynamicPistons[i].update();
+    }
+  }
+
   // ============================================================================
   // [핵심] 충돌 전용 메쉬 수집 + 비인접 쌍 자동 판별 + 정밀 BVH 초기화
   // ============================================================================
@@ -2705,6 +2865,8 @@ class ThreeEngine {
       if (!isRoot && node.name && node.name.endsWith('_joint')) return;
       // 동적 호스 메쉬 제외
       if (!isRoot && node.name && node.name.endsWith('_mesh')) return;
+      // 동적 피스톤 앵커/메쉬 제외 (매 프레임 독립 회전하므로 정적 로컬 BVH 허위 충돌 방지)
+      if (!isRoot && node.name && (node.name.includes('_anchor') || node.name.includes('_piston'))) return;
       // 바닥(base_plate) 메쉬는 전용 'base_plate' 콜라이더로 별도 관리하므로 제외
       if (!isRoot && node.name && node.name.startsWith('base_plate')) return;
 
@@ -3444,6 +3606,7 @@ class ThreeEngine {
         if (visuals.cables && visuals.cables.enabled) {
           this.initDynamicHoses(model, visuals.cables);
         }
+        this.initDynamicPistons(model, visuals.pistons);
 
         this.initPartCollisionColliders(model);
         this.initJointTelemetry();
@@ -3568,6 +3731,7 @@ class ThreeEngine {
 
       this.updateJointAnimations();
       this.updateLedBlink();
+      this.updateDynamicPistons();
       this.updateDynamicHoses();
       this.updateSelectionFades(delta);
 
@@ -4442,6 +4606,7 @@ class ThreeEngine {
     }
     this.dynamicHoses.forEach(h => h.dispose());
     this.dynamicHoses = [];
+    this.dynamicPistons = [];
     this.ledMaterials = [];
     if (this.contactShadowFloor) {
       this.contactShadowFloor.dispose();
