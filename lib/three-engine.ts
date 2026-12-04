@@ -40,6 +40,22 @@ const toRad = (deg: number) => deg * (Math.PI / 180);
 const toDeg = (rad: number) => rad * (180 / Math.PI);
 const roundDeg = (deg: number) => Math.round(deg * 10) / 10;
 
+export function resolveCssColor(colorValue?: string | null, fallback = '#ffffff'): string {
+  const raw = (colorValue ?? '').trim();
+  if (!raw) return fallback;
+  const varMatch = raw.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]+))?\)$/);
+  const varName = varMatch ? varMatch[1] : (raw.startsWith('--') ? raw : null);
+  if (varName) {
+    if (typeof window !== 'undefined') {
+      const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      if (resolved) return resolved;
+    }
+    if (varMatch && varMatch[2]) return varMatch[2].trim();
+    return fallback;
+  }
+  return raw;
+}
+
 const digitalGlitchFragmentShader = /* glsl */ `
 uniform float uActive;
 uniform float uAmount;
@@ -1739,7 +1755,7 @@ class ThreeEngine {
 
   selectableNodeNames: string[] = [];
   selectedMesh: THREE.Object3D | null = null;
-  selectionColor = new THREE.Color(VIEWER_CONFIG.visuals.selection?.tint_color || '#00a141').getHex();
+  selectionColor = new THREE.Color(resolveCssColor(VIEWER_CONFIG.visuals.selection?.tint_color, '#00a141')).getHex();
   selectionAlpha = Number(VIEWER_CONFIG.visuals.selection?.tint_alpha ?? 1.0);
   selectionFades = new Map<string, any>();
   SELECTION_FADE_DURATION = 0.5;
@@ -1940,8 +1956,8 @@ class ThreeEngine {
       blendFunction: BlendFunction.ALPHA,
       edgeStrength: Number(viewerOutlineConf?.edgeStrength ?? 10.0),
       pulseSpeed: Number(viewerOutlineConf?.pulsePeriod ?? 0) > 0 ? (1.0 / Number(viewerOutlineConf?.pulsePeriod)) : 0.0,
-      visibleEdgeColor: new THREE.Color(viewerOutlineConf?.visibleEdgeColor || '#00a141').getHex(),
-      hiddenEdgeColor: new THREE.Color(viewerOutlineConf?.hiddenEdgeColor || '#006529').getHex(),
+      visibleEdgeColor: new THREE.Color(resolveCssColor(viewerOutlineConf?.visibleEdgeColor, '#00a141')).getHex(),
+      hiddenEdgeColor: new THREE.Color(resolveCssColor(viewerOutlineConf?.hiddenEdgeColor, '#006529')).getHex(),
       kernelSize: KernelSize.VERY_LARGE,
       blur: true,
       xRay: viewerOutlineConf?.xRay !== false
@@ -1952,8 +1968,8 @@ class ThreeEngine {
       blendFunction: BlendFunction.ALPHA,
       edgeStrength: Number(menuOutlineConf?.edgeStrength ?? 25.0),
       pulseSpeed: Number(menuOutlineConf?.pulsePeriod ?? 0) > 0 ? (1.0 / Number(menuOutlineConf?.pulsePeriod)) : 0.0,
-      visibleEdgeColor: new THREE.Color(menuOutlineConf?.visibleEdgeColor || '#7bff47').getHex(),
-      hiddenEdgeColor: new THREE.Color(menuOutlineConf?.hiddenEdgeColor || '#000000').getHex(),
+      visibleEdgeColor: new THREE.Color(resolveCssColor(menuOutlineConf?.visibleEdgeColor, '#7bff47')).getHex(),
+      hiddenEdgeColor: new THREE.Color(resolveCssColor(menuOutlineConf?.hiddenEdgeColor, '#000000')).getHex(),
       kernelSize: KernelSize.VERY_LARGE,
       blur: true,
       xRay: Boolean(menuOutlineConf?.xRay ?? false)
@@ -2082,7 +2098,7 @@ class ThreeEngine {
   syncSelectionConfig(config?: any) {
     const conf = config || VIEWER_CONFIG.visuals.selection;
     if (!conf) return;
-    if (conf.tint_color) this.selectionColor = new THREE.Color(conf.tint_color).getHex();
+    if (conf.tint_color) this.selectionColor = new THREE.Color(resolveCssColor(conf.tint_color, '#00a141')).getHex();
     if (conf.tint_alpha !== undefined) this.selectionAlpha = parseFloat(String(conf.tint_alpha));
   }
 
@@ -2545,7 +2561,7 @@ class ThreeEngine {
       const rawData = await jsonRes.json();
       let finalJointConfig: JointConfigItem[] = [];
       if (rawData.selection) {
-        if (rawData.selection.tint_color) this.selectionColor = new THREE.Color(rawData.selection.tint_color).getHex();
+        if (rawData.selection.tint_color) this.selectionColor = new THREE.Color(resolveCssColor(rawData.selection.tint_color, '#00a141')).getHex();
         if (rawData.selection.tint_alpha !== undefined) this.selectionAlpha = parseFloat(rawData.selection.tint_alpha);
       }
       if (rawData && (rawData.variables || rawData.visuals || rawData.cables || rawData.collision)) {
@@ -3297,7 +3313,7 @@ class ThreeEngine {
 
   createJointRing(parentObj: THREE.Object3D, jointId: string, visualConfig: any) {
     if (!visualConfig || !visualConfig.enabled) return; const debugMode = VIEWER_CONFIG.visuals.debug; const geometry = new THREE.TorusGeometry(visualConfig.radius, visualConfig.tube, 32, 100); let material;
-    if (debugMode) { material = new THREE.MeshBasicMaterial({ color: 0x00ff00, wireframe: true, depthTest: false }); } else { const glowColor = new THREE.Color(visualConfig.color); glowColor.multiplyScalar(2.2); material = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: true }); }
+    if (debugMode) { material = new THREE.MeshBasicMaterial({ color: 0x00ff00, wireframe: true, depthTest: false }); } else { const glowColor = new THREE.Color(resolveCssColor(visualConfig.color, '#00e600')); glowColor.multiplyScalar(2.2); material = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: true }); }
     const ring = new THREE.Mesh(geometry, material); const jointConf = this.JOINT_CONFIG.find(j => j.id === jointId);
     if (jointConf) { if (jointConf.axis === 'x') ring.rotation.y = Math.PI / 2; else if (jointConf.axis === 'y') ring.rotation.x = Math.PI / 2; } ring.visible = debugMode; parentObj.add(ring); this.jointRings[jointId] = ring;
   }
@@ -3313,7 +3329,7 @@ class ThreeEngine {
     if (state === 'collision') hex = colConf.collisionStopColor || '#ff3b30';
     else if (state === 'limit') hex = colConf.limitReachColor || '#ff9f0a';
 
-    const glowColor = new THREE.Color(hex).multiplyScalar(2.2);
+    const glowColor = new THREE.Color(resolveCssColor(hex, '#00e600')).multiplyScalar(2.2);
     mat.color.copy(glowColor);
   }
 
@@ -3391,9 +3407,9 @@ class ThreeEngine {
                 if (mat && (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial)) {
                   mat.toneMapped = false;
                   mat.emissiveIntensity = Number(ledConf.emissiveIntensity ?? 1.5);
-                  const offColorHex = ledConf.offColor || '#c8c8c8';
+                  const offColorHex = resolveCssColor(ledConf.offColor, '#c8c8c8');
                   if (ledConf.color && mat.emissive) {
-                    mat.emissive.set(ledConf.color);
+                    mat.emissive.set(resolveCssColor(ledConf.color, '#00f0ff'));
                     if (mat.color) mat.color.set(offColorHex);
                   } else if (mat.emissive && mat.emissive.getHex() === 0x000000 && mat.color) {
                     mat.emissive.copy(mat.color);
@@ -3708,7 +3724,7 @@ class ThreeEngine {
       ? (t < period * 0.5 ? 1.0 : 0.0)
       : 0.5 * (1 - Math.cos(phase));
     const intensity = minIntensity + (maxIntensity - minIntensity) * factor;
-    this._ledOffColor.set(ledConf.offColor || '#c8c8c8');
+    this._ledOffColor.set(resolveCssColor(ledConf.offColor, '#c8c8c8'));
     for (let i = 0; i < this.ledMaterials.length; i++) {
       const mat = this.ledMaterials[i];
       mat.emissiveIntensity = intensity;
