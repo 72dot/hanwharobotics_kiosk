@@ -152,15 +152,15 @@ export function StatusPanel() {
         
         {appState === 'VIEWER' && (
           <>
-            <span className="panel-section-title text-[var(--color4)] mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] block font-bold">ROBOT STATUS</span>
+            <span className="panel-section-title text-hd-gray mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] block font-bold">ROBOT STATUS</span>
             <div id="robot-col" className="grid grid-cols-[1fr_1fr_1fr] gap-[5px] mb-[10px]">
-              <div><span className="label text-[var(--color4)] mr-[5px]">X Axis</span><span>{(-toDeg(targetRotationX)).toFixed(1)}</span>°</div>
-              <div><span className="label text-[var(--color4)] mr-[5px]">Y Axis</span><span>{toDeg(targetRotationY).toFixed(1)}</span>°</div>
-              <div><span className="label text-[var(--color4)] mr-[5px]">Z Axis</span><span>{(-toDeg(targetRotationZ)).toFixed(1)}</span>°</div>
+              <div><span className="label text-hd-gray mr-[5px]">X Axis</span><span>{(-toDeg(targetRotationX)).toFixed(1)}</span>°</div>
+              <div><span className="label text-hd-gray mr-[5px]">Y Axis</span><span>{toDeg(targetRotationY).toFixed(1)}</span>°</div>
+              <div><span className="label text-hd-gray mr-[5px]">Z Axis</span><span>{(-toDeg(targetRotationZ)).toFixed(1)}</span>°</div>
             </div>
             <div id="robot-col" className="grid grid-cols-[1fr_1fr_1fr] gap-[5px] mb-[10px]">
-              <div><span className="label text-[var(--color4)] mr-[5px]">ZOOM</span><span>{Math.round(targetZoomPercent)}</span>%</div>
-              <div><span className="label text-[var(--color4)] mr-[5px]">PARTS</span><span ref={partRef}>Ready</span></div>
+              <div><span className="label text-hd-gray mr-[5px]">ZOOM</span><span>{Math.round(targetZoomPercent)}</span>%</div>
+              <div><span className="label text-hd-gray mr-[5px]">PARTS</span><span ref={partRef}>Ready</span></div>
               <div>
                 <span 
                   className={`w-fit px-[7px] py-[1.5px] rounded-[4px] font-bold text-[0.65rem] tracking-wider flex items-center gap-[4.5px] transition-all duration-200 border ${
@@ -187,27 +187,27 @@ export function StatusPanel() {
           </>
         )}
 
-        <span className="panel-section-title text-[var(--color4)] mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] block font-bold">HAND GESTURE</span>
+        <span className="panel-section-title text-hd-gray mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] block font-bold">HAND GESTURE</span>
         <div id="gesture-col" className="grid grid-cols-[1fr_1fr_1fr] gap-[5px]">
-            <div><span className="label text-[var(--color4)] mr-[5px]">ACTION</span><span ref={modeRef}>Ready</span></div>
+            <div><span className="label text-hd-gray mr-[5px]">ACTION</span><span ref={modeRef}>Ready</span></div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">L <span className="material-symbols-outlined flip">hand_gesture</span></span>
+              <span className="label text-hd-gray mr-[5px]">L <span className="material-symbols-outlined flip">hand_gesture</span></span>
               <span ref={leftRef} className="text-hd-primary text-[0.65rem]">None</span>
             </div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">R <span className="material-symbols-outlined">hand_gesture</span></span>
+              <span className="label text-hd-gray mr-[5px]">R <span className="material-symbols-outlined">hand_gesture</span></span>
               <span ref={rightRef} className="text-hd-primary text-[0.65rem]">None</span>
             </div>
         </div>
       </div>
       
-      <div id="copy" className="absolute top-1/2 right-[32px] transform translate-x-1/2 -translate-y-1/2 -rotate-90 text-[.7rem] text-[var(--color4)] pointer-events-none">
+      <div id="copy" className="absolute top-1/2 right-[32px] transform translate-x-1/2 -translate-y-1/2 -rotate-90 text-[.7rem] text-hd-gray pointer-events-none">
         © {year} HD Hyundai Robotics
       </div>
       
       <div id="help" className="absolute top-0 right-0 px-[30px] h-[100px] content-center text-center z-[102] pointer-events-none">
         <div className="rotating-border-btn">
-          <div className="relative z-10 px-[17px] py-[11px] pl-[11px] text-[1rem] bg-[var(--color1)] rounded-[30px] font-bold text-white shadow-[0_1px_8px_var(--color2)] flex items-center gap-[2px]">
+          <div className="relative z-10 px-[17px] py-[11px] pl-[11px] text-[1rem] bg-hd-primary rounded-[30px] font-bold text-white shadow-[0_1px_8px_var(--color-hd-secondary)] flex items-center gap-[2px]">
             <span className="material-symbols-outlined">question_mark</span> <span className="relative top-[1px]">HELP</span> <span className="material-symbols-outlined pl-[3px]">hand_gesture</span>
           </div>
         </div>
@@ -219,9 +219,9 @@ export function StatusPanel() {
           id="joint-status-hud"
           className="glass-panel-green absolute top-[108px] right-[30px] text-hd-primary text-[.7rem] p-[12px] pointer-events-auto z-[101] w-[360px] rounded-[10px] border border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.12),_inset_0_1px_0_rgba(255,255,255,0.5)]"
         >
-          <span className="panel-section-title text-[var(--color4)] mb-[8px] border-b border-[rgba(180,180,180,.5)] pb-[5px] flex justify-between items-center font-bold">
+          <span className="panel-section-title text-hd-gray mb-[8px] border-b border-[rgba(180,180,180,.5)] pb-[5px] flex justify-between items-center font-bold">
             <span className="font-bold">JOINT ANGLES &amp; CALIBRATOR</span>
-            <span className="text-[0.62rem] text-[var(--color4)]/80 font-normal">Toggle [J]</span>
+            <span className="text-[0.62rem] text-hd-gray/80 font-normal">Toggle [J]</span>
           </span>
 
           {collisionPair && (
@@ -259,7 +259,7 @@ export function StatusPanel() {
                   </div>
                   <div className="flex justify-between items-center mt-[2px] text-[0.68rem]">
                     <span>현재: <strong className="text-[0.78rem]">{t.targetDeg.toFixed(1)}°</strong></span>
-                    <span className="text-[var(--color4)]">제한: {limitText}</span>
+                    <span className="text-hd-gray">제한: {limitText}</span>
                   </div>
                   {isPitchControlled && (
                     <>
@@ -269,20 +269,20 @@ export function StatusPanel() {
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <div className="flex justify-between items-center text-[0.62rem] text-[var(--color4)]">
+                      <div className="flex justify-between items-center text-[0.62rem] text-hd-gray">
                         <span>피크: [{t.recordedMin.toFixed(0)}°, {t.recordedMax.toFixed(0)}°]</span>
                         <div className="flex gap-[4px]">
                           <button
                             type="button"
                             onClick={() => threeEngine.captureCurrentAngleAsLimit(t.id, 'min')}
-                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-[var(--color1)] cursor-pointer"
+                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-hd-primary cursor-pointer"
                           >
                             현재각→Min
                           </button>
                           <button
                             type="button"
                             onClick={() => threeEngine.captureCurrentAngleAsLimit(t.id, 'max')}
-                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-[var(--color1)] cursor-pointer"
+                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-hd-primary cursor-pointer"
                           >
                             현재각→Max
                           </button>
@@ -299,14 +299,14 @@ export function StatusPanel() {
             <button
               type="button"
               onClick={handleToggleBvh}
-              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bvhEnabled ? 'bg-hd-primary/20 border-hd-primary text-hd-primary-deep' : 'bg-black/5 border-black/20 text-[var(--color4)]'}`}
+              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bvhEnabled ? 'bg-hd-primary/20 border-hd-primary text-hd-primary-deep' : 'bg-black/5 border-black/20 text-hd-gray'}`}
             >
               BVH 물리충돌: {bvhEnabled ? 'ON' : 'OFF'}
             </button>
             <button
               type="button"
               onClick={handleToggleBypass}
-              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bypassLimits ? 'bg-amber-500/25 border-amber-600 text-amber-900' : 'bg-black/5 border-black/20 text-[var(--color4)]'}`}
+              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bypassLimits ? 'bg-amber-500/25 border-amber-600 text-amber-900' : 'bg-black/5 border-black/20 text-hd-gray'}`}
             >
               기본제한 무시: {bypassLimits ? 'ON' : 'OFF'}
             </button>
@@ -334,49 +334,49 @@ export function StatusPanel() {
       {/* 우측 하단 렌더링 성능 모니터링 창 (R 키로 토글, 기본값: 숨김) */}
       {isRenderStatusOpen && renderStats && (
         <div id="render-status" className="glass-panel-cool absolute bottom-[30px] right-[30px] text-hd-primary text-[.7rem] p-[10px] pointer-events-none z-[100] w-[360px] rounded-[10px] border border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.1),_inset_0_1px_0_rgba(255,255,255,0.5)] animate-fade-in">
-          <span className="panel-section-title text-[var(--color4)] mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] flex justify-between items-center font-bold">
+          <span className="panel-section-title text-hd-gray mb-[5px] border-b border-[rgba(180,180,180,.5)] pb-[5px] flex justify-between items-center font-bold">
             <span className="font-bold">RENDER STATUS</span>
-            <span className="text-[0.6rem] text-[var(--color4)]/80 font-normal">Toggle [R]</span>
+            <span className="text-[0.6rem] text-hd-gray/80 font-normal">Toggle [R]</span>
           </span>
           <div className="grid grid-cols-2 gap-[5px] mb-[6px]">
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">FPS</span>
+              <span className="label text-hd-gray mr-[5px]">FPS</span>
               <span className={`${renderStats.fps >= 50 ? 'text-hd-primary' : renderStats.fps >= 30 ? 'text-amber-500' : 'text-red-500'}`}>
                 {renderStats.fps}
               </span> FPS
             </div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Frame Time</span>
+              <span className="label text-hd-gray mr-[5px]">Frame Time</span>
               <span>{renderStats.frameTime}</span> ms
             </div>
           </div>
           <div className="grid grid-cols-2 gap-[5px] mb-[6px]">
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Triangles</span>
+              <span className="label text-hd-gray mr-[5px]">Triangles</span>
               <span className="text-hd-primary">{renderStats.triangles.toLocaleString()}</span>
             </div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Vertices</span>
+              <span className="label text-hd-gray mr-[5px]">Vertices</span>
               <span>{renderStats.vertices.toLocaleString()}</span>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-[5px] mb-[6px]">
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Objects</span>
+              <span className="label text-hd-gray mr-[5px]">Objects</span>
               <span>{renderStats.objects}</span>
             </div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Shaders</span>
+              <span className="label text-hd-gray mr-[5px]">Shaders</span>
               <span>{renderStats.programs}</span>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-[5px]">
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Draw Calls</span>
+              <span className="label text-hd-gray mr-[5px]">Draw Calls</span>
               <span>{renderStats.calls}</span>
             </div>
             <div>
-              <span className="label text-[var(--color4)] mr-[5px]">Resolution</span>
+              <span className="label text-hd-gray mr-[5px]">Resolution</span>
               <span className="text-[0.62rem]">{renderStats.resolution}</span>
             </div>
           </div>

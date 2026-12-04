@@ -1784,7 +1784,7 @@ class ThreeEngine {
 
   updateBackgroundColorFromCSS() {
     if (typeof window === 'undefined') return;
-    const rawHex = getComputedStyle(document.documentElement).getPropertyValue('--color3').trim() || '#ffffff';
+    const rawHex = getComputedStyle(document.documentElement).getPropertyValue('--color-hd-bg').trim() || '#ffffff';
     if (this.renderer) {
       this.renderer.setClearColor(rawHex, 1.0);
     }
@@ -1906,7 +1906,7 @@ class ThreeEngine {
     this.camera.updateProjectionMatrix();
 
     const rawBgHex = typeof window !== 'undefined'
-      ? (getComputedStyle(document.documentElement).getPropertyValue('--color3').trim() || '#ffffff')
+      ? (getComputedStyle(document.documentElement).getPropertyValue('--color-hd-bg').trim() || '#ffffff')
       : '#ffffff';
 
     this.renderer = new THREE.WebGLRenderer({
