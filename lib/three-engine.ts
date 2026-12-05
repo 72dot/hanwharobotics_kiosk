@@ -1083,7 +1083,7 @@ class ContactShadowFloor {
 
     const darkness = Number(config.shadow_darkness ?? 1.0);
     this.shadowOpacity = Number(config.shadow_opacity ?? 1.0);
-    const planeColor = config.plane_color || '#ffffff';
+    const planeColor = resolveCssColor(config.plane_color, '#ffffff');
     const planeOpacity = Number(config.plane_opacity ?? 1.0);
 
     const RT_SIZE = Math.max(128, Number(config.rt_size ?? 1024));
@@ -1450,7 +1450,7 @@ class MenuContactShadowFloor {
 
     const darkness = Number(config.shadow_darkness ?? 0.75);
     this.shadowOpacity = Number(config.shadow_opacity ?? 0.35);
-    const planeColor = config.plane_color || '#ffffff';
+    const planeColor = resolveCssColor(config.plane_color, '#ffffff');
     const planeOpacity = Number(config.plane_opacity ?? 1.0);
 
     this.group.position.set(0, floorY, 0);
@@ -1666,8 +1666,9 @@ class MenuContactShadowFloor {
   }
 
   public setFloorColor(hex: string) {
-    this.fillPlaneMat.color.set(hex);
-    this.shadowPlaneMat.uniforms.uPlaneColor.value.set(hex);
+    const resolved = resolveCssColor(hex, '#ffffff');
+    this.fillPlaneMat.color.set(resolved);
+    this.shadowPlaneMat.uniforms.uPlaneColor.value.set(resolved);
   }
 
   public setFade(factor: number) {
@@ -2420,7 +2421,7 @@ class ThreeEngine {
         ctx.clearRect(0, 0, 512, 512); ctx.drawImage(baseCanvas, 0, 0);
         ctx.font = 'bold 36px HYUNDAI, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         let currentX = 30; const baseY = 30;
-        dataArray.forEach((d: any) => { if (d.isScrambled) { ctx.fillStyle = '#00ff24'; ctx.globalAlpha = 0.8; } else { ctx.fillStyle = '#00a141'; ctx.globalAlpha = 1.0; } ctx.fillText(d.char, currentX, baseY); currentX += ctx.measureText(d.char).width; });
+        dataArray.forEach((d: any) => { if (d.isScrambled) { ctx.fillStyle = resolveCssColor('var(--color-hd-secondary)', '#00ff24'); ctx.globalAlpha = 0.8; } else { ctx.fillStyle = resolveCssColor('var(--color-hd-primary)', '#00a141'); ctx.globalAlpha = 1.0; } ctx.fillText(d.char, currentX, baseY); currentX += ctx.measureText(d.char).width; });
         ctx.globalAlpha = 1.0; texture.needsUpdate = true;
       };
 
@@ -2429,8 +2430,8 @@ class ThreeEngine {
         baseCtx.lineWidth = 4; baseCtx.strokeStyle = "rgba(255, 255, 255, 0.1)"; baseCtx.stroke();
         const imgPadding = 40; baseCtx.drawImage(img, imgPadding, imgPadding, 512 - imgPadding * 2, 512 - imgPadding * 2);
         const currentNo = String(index + 1).padStart(2, '0'); const totalNo = String(TOTAL_COUNT).padStart(2, '0'); const totalSuffix = ` ⁄ ${totalNo}`;
-        baseCtx.textBaseline = 'bottom'; baseCtx.textAlign = 'right'; baseCtx.font = '24px HYUNDAI, sans-serif'; baseCtx.fillStyle = '#999'; baseCtx.fillText(`${totalSuffix}`, 512 - 30, 512 - 30);
-        const suffixWidth = baseCtx.measureText(`${totalSuffix}`).width; baseCtx.font = 'bold 24px HYUNDAI, sans-serif'; baseCtx.fillStyle = '#00a141'; baseCtx.fillText(`${currentNo}`, 512 - 30 - suffixWidth, 512 - 30);
+        baseCtx.textBaseline = 'bottom'; baseCtx.textAlign = 'right'; baseCtx.font = '24px HYUNDAI, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-hd-gray)', '#999'); baseCtx.fillText(`${totalSuffix}`, 512 - 30, 512 - 30);
+        const suffixWidth = baseCtx.measureText(`${totalSuffix}`).width; baseCtx.font = 'bold 24px HYUNDAI, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-hd-primary)', '#00a141'); baseCtx.fillText(`${currentNo}`, 512 - 30 - suffixWidth, 512 - 30);
         drawContent(item.name);
       };
 
@@ -2513,8 +2514,8 @@ class ThreeEngine {
         clearcoat: faceConf.clearcoat ?? 1.0,
         clearcoatRoughness: faceConf.clearcoatRoughness ?? 0.02,
         specularIntensity: faceConf.specularIntensity ?? 1.0,
-        specularColor: new THREE.Color(faceConf.specularColor || '#ffffff'),
-        attenuationColor: new THREE.Color(faceConf.attenuationColor || '#edf7f6'),
+        specularColor: new THREE.Color(resolveCssColor(faceConf.specularColor, '#ffffff')),
+        attenuationColor: new THREE.Color(resolveCssColor(faceConf.attenuationColor, '#edf7f6')),
         attenuationDistance: faceConf.attenuationDistance ?? 0.8,
         envMapIntensity: faceConf.envMapIntensity ?? 1.2,
         transparent: true,
@@ -2532,8 +2533,8 @@ class ThreeEngine {
         clearcoat: sideConf.clearcoat ?? 1.0,
         clearcoatRoughness: sideConf.clearcoatRoughness ?? 0.04,
         specularIntensity: sideConf.specularIntensity ?? 1.4,
-        specularColor: new THREE.Color(sideConf.specularColor || '#ffffff'),
-        attenuationColor: new THREE.Color(sideConf.attenuationColor || '#d4f0ec'),
+        specularColor: new THREE.Color(resolveCssColor(sideConf.specularColor, '#ffffff')),
+        attenuationColor: new THREE.Color(resolveCssColor(sideConf.attenuationColor, '#d4f0ec')),
         attenuationDistance: sideConf.attenuationDistance ?? 0.35,
         envMapIntensity: sideConf.envMapIntensity ?? 1.5,
         transparent: true,
@@ -5119,7 +5120,7 @@ class ThreeEngine {
 
     this.statusHudEl.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(0,173,29,0.4);">
-        <span style="font-weight:700;color:#00ff24;font-size:13px;">JOINT STATUS &amp; CALIBRATOR</span>
+        <span style="font-weight:700;color:var(--color-hd-secondary);font-size:13px;">JOINT STATUS &amp; CALIBRATOR</span>
         <span style="color:#94a3b8;font-size:11px;">${this.currentFPS} FPS (F2 숨김)</span>
       </div>
       ${collisionAlert}

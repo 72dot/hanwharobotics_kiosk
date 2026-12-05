@@ -35,14 +35,14 @@ interface WidgetRowProps {
 const WidgetRow = ({ badge, keys, desc, isCompact = false }: WidgetRowProps) => (
   <div
     className={clsx(
-      "bg-surface-muted hover:bg-surface-muted-hover transition-colors rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between shadow-xs",
+      "bg-surface-muted rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between shadow-xs",
       isCompact ? "px-3.5 py-2.5 gap-2.5" : "px-4 py-3 gap-3"
     )}
   >
     {/* Left: Badge */}
     <div className="flex items-center gap-2.5 sm:w-28 shrink-0">
       <span className="w-2 h-2 rounded-full bg-hd-primary shrink-0" />
-      <span className="text-xs sm:text-sm font-black tracking-wider text-ink-dark uppercase inline-flex items-center gap-1">
+      <span className="text-xs sm:text-sm font-black tracking-wider text-hd-blue uppercase inline-flex items-center gap-1">
         {badge}
       </span>
     </div>

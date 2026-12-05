@@ -15,8 +15,6 @@
 
 @theme inline {
     --color-hd-primary: #00a141;
-    --color-hd-primary-dark: #008a37;
-    --color-hd-primary-deep: #006828;
     --color-hd-secondary: #00ff24;
     --color-hd-bg: #ffffff;
     --color-hd-gray: #999;
@@ -25,8 +23,8 @@
     --color-status-error: #ff453a;
     --color-status-warn: #ff9f0a;
     --color-surface-muted: #f4f6f8;
-    --color-surface-muted-hover: #edf0f4;
-    --color-ink-dark: #1e242c;
+    --color-led-off: #c8c8c8;
+    --color-glass: #edf7f6;
     --shadow-glass: rgba(0, 0, 0, 0.1) 0px 8px 32px, rgba(255, 255, 255, 0.5) 0px 1px 0px inset;
 }
 

@@ -254,7 +254,7 @@ export function StatusPanel() {
                     ) : t.isLimitReached ? (
                       <span className="text-amber-600 font-bold">각도제한</span>
                     ) : (
-                      <span className="text-hd-primary-dark font-bold">정상</span>
+                      <span className="text-hd-primary font-bold">정상</span>
                     )}
                   </div>
                   <div className="flex justify-between items-center mt-[2px] text-[0.68rem]">
@@ -299,7 +299,7 @@ export function StatusPanel() {
             <button
               type="button"
               onClick={handleToggleBvh}
-              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bvhEnabled ? 'bg-hd-primary/20 border-hd-primary text-hd-primary-deep' : 'bg-black/5 border-black/20 text-hd-gray'}`}
+              className={`py-[5px] rounded-[5px] font-bold text-[0.66rem] border cursor-pointer ${bvhEnabled ? 'bg-hd-primary/20 border-hd-primary text-hd-primary' : 'bg-black/5 border-black/20 text-hd-gray'}`}
             >
               BVH 물리충돌: {bvhEnabled ? 'ON' : 'OFF'}
             </button>
@@ -323,7 +323,7 @@ export function StatusPanel() {
             <button
               type="button"
               onClick={handleCopyJson}
-              className="py-[6px] rounded-[5px] bg-hd-primary hover:bg-hd-primary-dark text-white font-bold text-[0.66rem] cursor-pointer"
+              className="py-[6px] rounded-[5px] bg-hd-primary hover:bg-hd-primary/90 text-white font-bold text-[0.66rem] cursor-pointer"
             >
               슬림 JSON 복사
             </button>
