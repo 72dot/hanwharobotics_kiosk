@@ -38,26 +38,13 @@ import {
 import { CanvasTextScramble, TitleTextScramble } from './text-scramble';
 import { useViewerStore } from '../store/useViewerStore';
 import { handEngine } from './hand-engine';
+import { resolveCssColor } from './color-utils';
+
+export { resolveCssColor };
 
 const toRad = (deg: number) => deg * (Math.PI / 180);
 const toDeg = (rad: number) => rad * (180 / Math.PI);
 const roundDeg = (deg: number) => Math.round(deg * 10) / 10;
-
-export function resolveCssColor(colorValue?: string | null, fallback = '#ffffff'): string {
-  const raw = (colorValue ?? '').trim();
-  if (!raw) return fallback;
-  const varMatch = raw.match(/^var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,\s*([^)]+))?\)$/);
-  const varName = varMatch ? varMatch[1] : (raw.startsWith('--') ? raw : null);
-  if (varName) {
-    if (typeof window !== 'undefined') {
-      const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      if (resolved) return resolved;
-    }
-    if (varMatch && varMatch[2]) return varMatch[2].trim();
-    return fallback;
-  }
-  return raw;
-}
 
 const digitalGlitchFragmentShader = /* glsl */ `
 uniform float uActive;
