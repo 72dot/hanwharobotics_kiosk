@@ -360,7 +360,7 @@ export const VIEWER_CONFIG = {
       rimAlpha: 1.0,
       contactTightness: 0.75,
       pinchSnapRadiusRatio: 0.20,
-      perspective: false
+      perspective: true
     },
     selection: {
       tint_color: "var(--color-primary)",
