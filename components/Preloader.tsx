@@ -77,7 +77,7 @@ export function Preloader() {
         {/* inset-0 flex 중앙 정렬 및 glow-triple-text 적용 */}
         <div
           id="preloader-bg-counter"
-          className="absolute inset-0 flex items-center justify-center text-[8rem] font-bold text-secondary z-10 opacity-70 pointer-events-none leading-[1em] glow-triple-text"
+          className="absolute inset-0 flex items-center justify-center text-[8rem] font-bold text-secondary z-10 pointer-events-none leading-[1em] glow-triple-text"
         >
           <div className="ticker-window transition-opacity duration-200" style={{ opacity: h === 0 ? 0 : 1 }}>
             <ul className="ticker-strip" style={{ transform: `translateY(-${h}em)` }}><li></li><li>1</li></ul>

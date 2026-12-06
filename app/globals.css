@@ -129,7 +129,6 @@ canvas {
     fill: none;
     stroke: var(--color-secondary);
     stroke-width: 10px;
-    stroke-opacity: 0.5;
     stroke-linecap: butt;
 }
 
