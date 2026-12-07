@@ -1135,7 +1135,7 @@ export class HandEngine {
     // [단계 D: 최종 본 트랜스폼 적용]
     this.applyBoneTransform(h, 'wrist', isFirstFrame);
 
-    Object.entries(FINGER_BONE_CHAINS).forEach(([fingerName, chain]) => {
+    Object.entries(FINGER_BONE_CHAINS).forEach(([, chain]) => {
       for (let k = 0; k < chain.length - 1; k++) {
         const [boneName, startKey, endKey] = chain[k];
         currDir.subVectors(this.liveJointPos[endKey], this.liveJointPos[startKey]);

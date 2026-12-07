@@ -224,11 +224,19 @@ export function StatusPanel() {
             <span className="text-[0.62rem] text-gray/80 font-normal">Toggle [J]</span>
           </span>
 
-          {collisionPair && (
-            <div className="mb-[8px] px-[8px] py-[4px] rounded-[5px] bg-red-500/15 border border-red-500/50 text-red-700 font-bold text-[0.68rem]">
-              물리 접촉 정지: {collisionPair[0].replace('_joint', '')} ↔ {collisionPair[1].replace('_joint', '')}
-            </div>
-          )}
+          {collisionPair && (() => {
+            const fmtPart = (raw: string) => {
+              if (raw.includes(':over_stretch')) return `${raw.split(':')[0]}(장력 한계)`;
+              if (raw.includes(':pinch')) return `${raw.split(':')[0]}(끼임)`;
+              if (raw.includes(':kink')) return `${raw.split(':')[0]}(꺾임)`;
+              return raw.replace('_joint', '');
+            };
+            return (
+              <div className="mb-[8px] px-[8px] py-[4px] rounded-[5px] bg-red-500/15 border border-red-500/50 text-red-700 font-bold text-[0.68rem]">
+                물리 접촉 정지: {fmtPart(collisionPair[0])} ↔ {fmtPart(collisionPair[1])}
+              </div>
+            );
+          })()}
 
           {hudNotice && (
             <div className="mb-[8px] px-[8px] py-[4px] rounded-[5px] bg-emerald-500/20 border border-emerald-600/40 text-emerald-800 font-bold text-[0.68rem]">
@@ -275,14 +283,14 @@ export function StatusPanel() {
                           <button
                             type="button"
                             onClick={() => threeEngine.captureCurrentAngleAsLimit(t.id, 'min')}
-                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-primary cursor-pointer"
+                            className="px-[5px] py-[1px] rounded border border-primary hover:bg-white text-primary cursor-pointer"
                           >
                             현재각→Min
                           </button>
                           <button
                             type="button"
                             onClick={() => threeEngine.captureCurrentAngleAsLimit(t.id, 'max')}
-                            className="px-[5px] py-[1px] rounded border border-black/20 bg-white/60 hover:bg-white text-primary cursor-pointer"
+                            className="px-[5px] py-[1px] rounded border border-primary hover:bg-white text-primary cursor-pointer"
                           >
                             현재각→Max
                           </button>

@@ -13,7 +13,7 @@
     font-style: normal;
 }
 
-@theme inline {
+@theme {
     --color-primary: #00a141;
     --color-secondary: #00ff24;
     --color-bg: #ffffff;
@@ -63,11 +63,6 @@ canvas {
 
 .flip {
     transform: scaleX(-1);
-}
-
-.emoji_flip {
-    transform: scaleX(-1);
-    display: inline-block;
 }
 
 .material-symbols-outlined {
