@@ -1312,8 +1312,8 @@ class HighPerfDynamicHose {
  */
 class DynamicPistonLink {
   public readonly id: string;
-  private readonly anchorA: THREE.Object3D;
-  private readonly anchorB: THREE.Object3D;
+  public readonly anchorA: THREE.Object3D;
+  public readonly anchorB: THREE.Object3D;
   private readonly restQuatA = new THREE.Quaternion();
   private readonly restQuatB = new THREE.Quaternion();
   private readonly restDirA = new THREE.Vector3();
@@ -3669,6 +3669,38 @@ class ThreeEngine {
       }
     }
 
+    // [동적 피스톤 충돌 판정] 각 피스톤 앵커(_anchor)를 독립 강체 콜라이더로 등록 (매 프레임 updateDynamicPistons로 실시간 추적)
+    const pistonExcludedPairs = new Set<string>();
+    for (const piston of this.dynamicPistons) {
+      const anchors = [piston.anchorA, piston.anchorB];
+      for (const anchor of anchors) {
+        if (!anchor || !anchor.name || this.partColliders[anchor.name]) continue;
+        const pMeshes: THREE.Mesh[] = [];
+        const collectPiston = (node: THREE.Object3D, isRoot: boolean) => {
+          if (!isRoot && node.name && (node.name.endsWith('_joint') || node.name.endsWith('_mesh') || node.name.startsWith('base_plate'))) return;
+          if ((node as THREE.Mesh).isMesh) {
+            const m = node as THREE.Mesh;
+            const geoType = m.geometry?.type;
+            const matType = (m.material as any)?.type;
+            if (m.geometry?.attributes?.position && geoType !== 'TorusGeometry' && matType !== 'ShaderMaterial' && !(m.material as any)?.wireframe) {
+              pMeshes.push(m);
+            }
+          }
+          for (let i = 0; i < node.children.length; i++) collectPiston(node.children[i], false);
+        };
+        collectPiston(anchor, true);
+        if (pMeshes.length > 0) {
+          this.partColliders[anchor.name] = new PartCollisionCollider(anchor.name, anchor, pMeshes);
+          this.hosePartColliders[anchor.name] = this.partColliders[anchor.name];
+        }
+      }
+      if (piston.anchorA?.name && piston.anchorB?.name) {
+        const aName = piston.anchorA.name;
+        const bName = piston.anchorB.name;
+        pistonExcludedPairs.add(aName < bName ? `${aName}|${bName}` : `${bName}|${aName}`);
+      }
+    }
+
     // [바닥 충돌 판정] Contact Shadow Cube 바닥('base_plate')을 독립 충돌 파츠로 등록
     if (this.contactShadowFloor && this.contactShadowFloor.cubeMesh) {
       this.partColliders['base_plate'] = new PartCollisionCollider(
@@ -3688,7 +3720,7 @@ class ThreeEngine {
     const rawPairs: [string, string][] = [];
 
     const normalizeColliderId = (raw: string) => {
-      if (raw === 'base_plate') return 'base_plate';
+      if (raw === 'base_plate' || this.partColliders[raw]) return raw;
       return raw.endsWith('_joint') ? raw : `${raw}_joint`;
     };
 
@@ -3699,6 +3731,7 @@ class ThreeEngine {
       // base_plate는 바닥면이므로 인접 관절 제외 규칙과 무관하게 모든 관절과 충돌 검사
       if (a !== 'base_plate' && b !== 'base_plate' && ignoreAdjacent && this.isAdjacentJointPair(a, b)) return;
       const canon = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (pistonExcludedPairs.has(canon)) return;
       if (pairSet.has(canon)) return;
       pairSet.add(canon);
       rawPairs.push([a, b]);
@@ -3745,6 +3778,7 @@ class ThreeEngine {
     }
 
     model.updateMatrixWorld(true);
+    this.updateDynamicPistons();
 
     for (const [idA, idB] of this.activeCollisionPairs) {
       const key = `${idA}|${idB}`;
@@ -3761,6 +3795,7 @@ class ThreeEngine {
       if (obj && saved[jDef.id] !== undefined) obj.rotation[jDef.axis] = saved[jDef.id];
     }
     model.updateMatrixWorld(true);
+    this.updateDynamicPistons();
   }
 
   private collectIntersectingTriangles(idA: string, idB: string, outMaskA: Set<number>, outMaskB: Set<number>) {
@@ -4014,6 +4049,7 @@ class ThreeEngine {
     }
 
     this.currentModelRoot.updateMatrixWorld(true);
+    this.updateDynamicPistons();
 
     let hitPair: [string, string] | null = null;
     for (const [idA, idB] of this.activeCollisionPairs) {
@@ -4030,6 +4066,7 @@ class ThreeEngine {
       }
     }
     this.currentModelRoot.updateMatrixWorld(true);
+    this.updateDynamicPistons();
 
     return hitPair;
   }
@@ -4330,11 +4367,11 @@ class ThreeEngine {
         this.modelGroup.updateMatrixWorld(true);
         model.updateMatrixWorld(true);
 
+        this.initDynamicPistons(model, visuals.pistons);
         this.initPartCollisionColliders(model);
         if (visuals.cables && visuals.cables.enabled) {
           this.initDynamicHoses(model, visuals.cables);
         }
-        this.initDynamicPistons(model, visuals.pistons);
         this.initJointTelemetry();
 
         resolve();
