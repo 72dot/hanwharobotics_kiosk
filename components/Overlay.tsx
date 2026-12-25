@@ -18,7 +18,7 @@ const Keycap = ({ hand, icon }: KeycapProps) => (
       src={`https://72dot.com/viewer/img/${icon}.svg`}
       alt={`${hand} hand ${icon}`}
       className={clsx(
-        "icon-green w-8 h-8 sm:w-9 sm:h-9 object-contain select-none pointer-events-none shrink-0",
+        "icon-color w-8 h-8 sm:w-9 sm:h-9 object-contain select-none pointer-events-none shrink-0",
         hand === 'R' && "scale-x-[-1]"
       )}
     />
@@ -138,7 +138,7 @@ export function Overlay() {
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-blue">How to Use</h2>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-primary/10 text-primary">Kiosk Guide</span>
               </div>
-              <p className="text-xs sm:text-sm text-gray font-medium">HD Hyundai Robotics : Hand Gesture Interaction System</p>
+              <p className="text-xs sm:text-sm text-gray"><span className="font-['Hanwha',sans-serif]">Hanwha Robotics</span> : Hand Gesture Interaction System</p>
             </div>
           </div>
         </header>

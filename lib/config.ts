@@ -241,7 +241,7 @@ export const DEFAULT_CABLES_CONFIG: CablesConfig = {
   enabled: false,
   count: 0,
   prefix: 'hose',
-  material: 'HD.cable',
+  material: 'hanwha.cable',
   radius: 0.03,
   tubularSegments: 96,
   radialSegments: 16,
@@ -281,7 +281,7 @@ export const DEFAULT_COLLISION_CONFIG: CollisionConfig = {
 };
 
 export const DEFAULT_LED_CONFIG: LedConfig = {
-  enabled: false,
+  enabled: true,
   color: "var(--color-secondary)",
   offColor: "var(--color-led-off)",
   emissiveIntensity: 1.0,

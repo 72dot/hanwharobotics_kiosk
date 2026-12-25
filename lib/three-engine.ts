@@ -3021,8 +3021,8 @@ class ThreeEngine {
 
   async loadCatalogData(onProgress: (p: number) => void) {
     try {
-      const jsonRes = await fetch(`${VIEWER_CONFIG.modelPath}HD_catalog.json?v=${Date.now()}`);
-      if (!jsonRes.ok) throw new Error("HD_catalog.json 파일을 찾을 수 없습니다.");
+      const jsonRes = await fetch(`${VIEWER_CONFIG.modelPath}Hanwha_catalog.json?v=${Date.now()}`);
+      if (!jsonRes.ok) throw new Error("Hanwha_catalog.json 파일을 찾을 수 없습니다.");
       const rawData = await jsonRes.json();
       let robotList = [];
       if (Array.isArray(rawData)) { robotList = rawData; }
@@ -3132,7 +3132,7 @@ class ThreeEngine {
       const drawContent = (textData: any) => {
         const dataArray = Array.isArray(textData) ? textData : textData.split('').map((c: string) => ({ char: c, isScrambled: false }));
         ctx.clearRect(0, 0, 512, 512); ctx.drawImage(baseCanvas, 0, 0);
-        ctx.font = 'bold 36px HYUNDAI, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = 'bold 36px HanwhaGothic, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
         let currentX = 30; const baseY = 30;
         dataArray.forEach((d: any) => { if (d.isScrambled) { ctx.fillStyle = resolveCssColor('var(--color-secondary)', '#00ff24'); ctx.globalAlpha = 0.8; } else { ctx.fillStyle = resolveCssColor('var(--color-primary)', '#00a141'); ctx.globalAlpha = 1.0; } ctx.fillText(d.char, currentX, baseY); currentX += ctx.measureText(d.char).width; });
         ctx.globalAlpha = 1.0; texture.needsUpdate = true;
@@ -3145,13 +3145,13 @@ class ThreeEngine {
         baseCtx.restore();
         baseCtx.lineWidth = 4; baseCtx.strokeStyle = "rgba(255, 255, 255, 0.1)"; baseCtx.stroke();
         const currentNo = String(index + 1).padStart(2, '0'); const totalNo = String(TOTAL_COUNT).padStart(2, '0'); const totalSuffix = ` ⁄ ${totalNo}`;
-        baseCtx.textBaseline = 'bottom'; baseCtx.textAlign = 'right'; baseCtx.font = '24px HYUNDAI, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-gray)', '#999'); baseCtx.fillText(`${totalSuffix}`, 512 - 30, 512 - 30);
-        const suffixWidth = baseCtx.measureText(`${totalSuffix}`).width; baseCtx.font = 'bold 24px HYUNDAI, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-primary)', '#00a141'); baseCtx.fillText(`${currentNo}`, 512 - 30 - suffixWidth, 512 - 30);
+        baseCtx.textBaseline = 'bottom'; baseCtx.textAlign = 'right'; baseCtx.font = '24px HanwhaGothic, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-gray)', '#999'); baseCtx.fillText(`${totalSuffix}`, 512 - 30, 512 - 30);
+        const suffixWidth = baseCtx.measureText(`${totalSuffix}`).width; baseCtx.font = 'bold 24px HanwhaGothic, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-primary)', '#00a141'); baseCtx.fillText(`${currentNo}`, 512 - 30 - suffixWidth, 512 - 30);
         drawContent(item.name);
       };
 
       const paintNoImage = () => {
-        baseCtx.fillStyle = "rgba(255, 255, 255, 1)"; baseCtx.fillRect(0, 0, 512, 512); baseCtx.textAlign = "center"; baseCtx.font = 'bold 36px HYUNDAI, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-gray)', '#999');baseCtx.fillText("NO IMAGE", 256, 256);
+        baseCtx.fillStyle = "rgba(255, 255, 255, 1)"; baseCtx.fillRect(0, 0, 512, 512); baseCtx.textAlign = "center"; baseCtx.font = 'bold 36px HanwhaGothic, sans-serif'; baseCtx.fillStyle = resolveCssColor('var(--color-gray)', '#999');baseCtx.fillText("NO IMAGE", 256, 256);
         drawContent(item.name);
       };
 
@@ -3432,7 +3432,7 @@ class ThreeEngine {
     }
   }
 
-  extractCableMaterial(model: THREE.Object3D, targetMatName = 'HD.cable'): THREE.MeshStandardMaterial {
+  extractCableMaterial(model: THREE.Object3D, targetMatName = 'hanwha.cable'): THREE.MeshStandardMaterial {
     let foundMat: any = null;
     let fallbackCableMeshMat: any = null;
     const targetLower = targetMatName.toLowerCase();
@@ -3475,7 +3475,7 @@ class ThreeEngine {
     if (!cableConfig || !cableConfig.enabled) return;
 
     const prefix = cableConfig.prefix || 'hose';
-    const baseMaterial = this.extractCableMaterial(model, cableConfig.material || 'HD.cable');
+    const baseMaterial = this.extractCableMaterial(model, cableConfig.material || 'hanwha.cable');
     const customItems = Array.isArray(cableConfig.items) ? cableConfig.items : [];
 
     const maxIndex = cableConfig.count > 0 ? cableConfig.count : Math.max(customItems.length, 10);

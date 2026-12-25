@@ -1,25 +1,31 @@
 @import "tailwindcss";
 
 @font-face {
-    font-family: 'HYUNDAI';
-    src: url('https://72dot.com/viewer/fonts/HYUNDAI.woff2') format('woff2');
+    font-family: 'Hanwha';
+    src: url('https://72dot.com/viewer/fonts/Hanwha.woff2') format('woff2');
     font-style: normal;
 }
 
 @font-face {
-    font-family: 'HYUNDAI';
+    font-family: 'HanwhaGothic';
+    src: url('https://72dot.com/viewer/fonts/HanwhaGothicR.woff2') format('woff2');
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'HanwhaGothic';
     font-weight: bold;
-    src: url('https://72dot.com/viewer/fonts/HYUNDAIBold.woff2') format('woff2');
+    src: url('https://72dot.com/viewer/fonts/HanwhaGothicB.woff2') format('woff2');
     font-style: normal;
 }
 
 @theme {
-    --color-primary: #00a141;
-    --color-secondary: #00ff24;
+    --color-primary: #ff7e00;
+    --color-secondary: #ffb400;
     --color-bg: #ffffff;
     --color-gray: #999;
-    --color-light: #ccfdd1;
-    --color-blue: #0f2f82;
+    --color-light: #ffc38d;
+    --color-blue: #37476d;
     --color-status-error: #ff453a;
     --color-status-warn: #ff9f0a;
     --color-surface-muted: #f4f6f8;
@@ -43,14 +49,14 @@
     backdrop-filter: blur(10px) saturate(1.2);
 }
 
-.icon-green {
-    filter: invert(35%) sepia(94%) saturate(329%) hue-rotate(74deg) brightness(96%) contrast(83%);
+.icon-color {
+    filter: invert(38%) sepia(66%) saturate(2480%) hue-rotate(0deg) brightness(101%) contrast(107%);
 }
 
 body {
     margin: 0;
     overflow: hidden;
-    font-family: "HYUNDAI", sans-serif;
+    font-family: "HanwhaGothic", sans-serif;
     font-style: normal;
     background-color: var(--color-bg);
     line-height: 1.1;
