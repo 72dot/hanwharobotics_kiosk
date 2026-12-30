@@ -40,7 +40,7 @@ CAD 기반 하드서피스(기계/로봇팔) 3D 모델을 블렌더에서 모서
 
 mkdir -p output && for f in *.glb; do
   [[ ! -f "$f" ]] && continue
-  npx @gltf-transform/cli simplify "$f" "output/${f%.glb}_temp.glb" --ratio 0.25 --error 0.005 \
+  npx @gltf-transform/cli simplify "$f" "output/${f%.glb}_temp.glb" --ratio 0.35 --error 0.002 \
     && npx @gltf-transform/cli draco "output/${f%.glb}_temp.glb" "output/$f"
   rm -f "output/${f%.glb}_temp.glb"
 done
@@ -90,7 +90,7 @@ for file in *.glb; do
   echo "▶ 최적화 진행 중: $file"
   
   # 1단계: 칼각 보존 폴리곤 감축 (25% 수준으로 경량화)
-  npx @gltf-transform/cli simplify "$file" "temp_$file" --ratio 0.25 --error 0.005
+  npx @gltf-transform/cli simplify "$file" "temp_$file" --ratio 0.35 --error 0.002
   
   # 2단계: Draco 압축 (Empty 노드 100% 보존)
   npx @gltf-transform/cli draco "temp_$file" "optimized/$file"
