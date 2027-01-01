@@ -20,11 +20,11 @@
 }
 
 @theme {
-    --color-primary: #ff7e00;
-    --color-secondary: #ffb400;
+    --color-primary: #e15b00;
+    --color-secondary: #ffd800;
     --color-bg: #ffffff;
     --color-gray: #999;
-    --color-light: #ffc38d;
+    --color-light: #ffead8;
     --color-blue: #37476d;
     --color-status-error: #ff453a;
     --color-status-warn: #ff9f0a;
@@ -50,7 +50,7 @@
 }
 
 .icon-color {
-    filter: invert(38%) sepia(66%) saturate(2480%) hue-rotate(0deg) brightness(101%) contrast(107%);
+    filter: invert(39%) sepia(58%) saturate(2435%) hue-rotate(5deg) brightness(92%) contrast(101%);
 }
 
 body {

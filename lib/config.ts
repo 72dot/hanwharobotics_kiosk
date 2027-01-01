@@ -353,7 +353,7 @@ export const VIEWER_CONFIG = {
   visuals: {
     debug: false,
     base_plate: { ...DEFAULT_BASE_PLATE_CONFIG } as BasePlateConfig,
-    joint_rings: { enabled: true, color: "var(--color-secondary)", radius: 0.35, tube: 0.02, opacity: 0.5 },
+    joint_rings: { enabled: true, color: "var(--color-secondary)", radius: 0.35, tube: 0.02, opacity: 0.75 },
     cables: { ...DEFAULT_CABLES_CONFIG },
     pistons: { ...DEFAULT_PISTONS_CONFIG },
     collision: { ...DEFAULT_COLLISION_CONFIG },
